@@ -1,0 +1,769 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TWD Waiver Generator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial, sans-serif;
+    background: #e9edf2;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+.form-panel {
+    width: 100%;
+    background: white;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.form-panel h1 {
+    text-align: center;
+    color: #0879bd;
+    font-size: 24px;
+    margin: 5px 0 20px;
+}
+
+.form-panel h3 {
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-panel label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.form-panel input,
+.form-panel select {
+    width: 100%;
+    height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 13px;
+    background: white;
+}
+
+.form-panel input:focus,
+.form-panel select:focus {
+    outline: none;
+    border-color: #1684c5;
+}
+
+.note {
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+.record-section {
+    margin-bottom: 12px;
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.button-group button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.save { background: #16803c; }
+.load { background: #7544a5; }
+.delete { background: #c62828; }
+.clear { background: #555; }
+.print { background: #1558a6; }
+
+@media (max-width: 650px) {
+    .input-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    .form-panel {
+        display: none !important;
+    }
+}
+
+
+button:hover { opacity: .85; }
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+}
+
+.preview-area {
+    overflow-x: auto;
+}
+
+.paper {
+    background: white;
+    width: 8.5in;
+    min-height: 13in;
+    padding: .35in .45in;
+    margin: auto;
+    color: black;
+    font-family: Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.25;
+    position: relative;
+}
+
+.header {
+    text-align: center;
+    position: relative;
+    min-height: 85px;
+}
+
+.twd-logo {
+    position: absolute;
+    left: 8px;
+    top: 0;
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+}
+.header h2 {
+    font-size: 22px;
+    margin: 0;
+    font-weight: bold;
+}
+
+.header p {
+    font-size: 12px;
+    margin: 2px;
+}
+
+.doc-title {
+    text-align: center;
+    font-weight: bold;
+    margin: 10px 0 15px;
+}
+
+.doc-title h3 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.doc-title p {
+    margin: 2px;
+    font-size: 13px;
+}
+
+.body-text {
+    text-align: justify;
+    line-height: 1.35;
+}
+
+.body-text p {
+    margin: 8px 0;
+}
+
+.fill {
+    display: inline-block;
+    min-width: 120px;
+    border-bottom: 1px solid black;
+    text-align: center;
+    padding: 0 4px;
+    font-weight: bold;
+    min-height: 18px;
+}
+
+.fill.long { min-width: 230px; }
+.fill.medium { min-width: 170px; }
+
+.policy {
+    border: 2px solid black;
+    padding: 8px 10px;
+    margin-top: 22px;
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+.policy h3 {
+    text-align: center;
+    margin: 0 0 5px;
+    font-size: 18px;
+}
+
+.policy p { margin: 5px 0; }
+
+.policy table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+}
+
+.policy td {
+    padding: 1px 4px;
+    vertical-align: top;
+}
+
+.signature {
+    margin-top: 25px;
+    display: flex;
+    justify-content: space-between;
+    gap: 25px;
+    text-align: center;
+}
+
+.signature div { flex: 1; }
+
+.sign-line {
+    border-top: 1px solid black;
+    padding-top: 4px;
+    min-height: 25px;
+    font-size: 13px;
+}
+
+.witness {
+    margin-top: 18px;
+    width: 50%;
+    text-align: center;
+}
+
+.manager {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+.manager div { width: 48%; }
+
+@media print {
+    @page {
+        size: 8.5in 13in;
+        margin: 0;
+    }
+
+    body {
+        background: white;
+        padding: 0;
+        margin: 0;
+    }
+
+    .form-panel { display: none !important; }
+
+    .container {
+        display: block;
+        margin: 0;
+        padding: 0;
+    }
+
+    .preview-area { overflow: visible; }
+
+    .paper {
+        width: 8.5in;
+        min-height: 13in;
+        height: 13in;
+        margin: 0;
+        padding: .35in .45in;
+        box-shadow: none;
+        overflow: hidden;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- INPUT FORM -->
+
+<div class="form-panel">
+
+    <h1>TIAONG WATER DISTRICT</h1>
+    <h3>Waiver Information Entry</h3>
+
+    <div class="input-grid">
+
+        <div>
+            <label>Applicant / Concessionaire</label>
+            <input type="text" id="applicant" placeholder="Enter full name">
+        </div>
+
+        <div>
+            <label>Representative</label>
+            <input type="text" id="representative" placeholder="Enter representative name">
+        </div>
+
+        <div>
+            <label>Service Address</label>
+            <input type="text" id="address" placeholder="Enter complete address">
+        </div>
+
+        <div>
+            <label>Service Identification Number (SIN)</label>
+            <input type="text" id="sin" placeholder="Enter SIN number">
+        </div>
+
+        <div>
+            <label>Signed Over Printed Name</label>
+            <input type="text" id="printedName" placeholder="Enter printed name">
+        </div>
+
+        <div>
+            <label>Relationship to Applicant</label>
+            <input type="text" id="relationship" placeholder="Enter relationship">
+        </div>
+
+        <div>
+            <label>Witness</label>
+            <input type="text" id="witness" placeholder="Enter witness name">
+        </div>
+
+        <div>
+            <label>Day</label>
+            <input type="number" id="day" placeholder="Enter day">
+        </div>
+
+        <div>
+            <label>Month</label>
+            <select id="month">
+                <option value="">Select month</option>
+                <option>January</option>
+                <option>February</option>
+                <option>March</option>
+                <option>April</option>
+                <option>May</option>
+                <option>June</option>
+                <option>July</option>
+                <option>August</option>
+                <option>September</option>
+                <option>October</option>
+                <option>November</option>
+                <option>December</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Year</label>
+            <input type="number" id="year" value="2026">
+        </div>
+
+    </div>
+
+    <p class="note">
+        <b>Note:</b> All entered information will appear in the printable waiver.
+    </p>
+
+    <hr>
+
+    <div class="record-section">
+        <label>Saved Customer Records</label>
+        <select id="records">
+            <option value="">Select saved record</option>
+        </select>
+    </div>
+
+    <div class="button-group">
+        <button class="save" onclick="saveRecord()">SAVE RECORD</button>
+        <button class="load" onclick="loadRecord()">LOAD RECORD</button>
+        <button class="delete" onclick="deleteRecord()">DELETE</button>
+        <button class="clear" onclick="clearForm()">CLEAR FORM</button>
+        <button class="print" onclick="window.print()">PRINT / SAVE PDF</button>
+    </div>
+
+</div>
+
+<!-- DOCUMENT PREVIEW -->
+<div class="preview-area">
+
+<div class="paper" id="document">
+
+<div class="header">
+<img src="OIP.jfif" class="twd-logo" alt="Tiaong Water District Logo">
+<h2>TIAONG WATER DISTRICT</h2>
+<p>New Public Market, Brgy. Lalig, Tiaong, Quezon</p>
+<p>Tel. Nos. (042) 545-9170 / 09518689135 / 09228649318</p>
+<p>Email Address: tiaongwd@yahoo.com</p>
+</div>
+
+<div class="doc-title">
+<h3>WAIVER</h3>
+<p>(FOR DISCONNECTION OF WATER SERVICE)</p>
+</div>
+
+<div class="body-text">
+
+<p><b>KNOW ALL MEN BY THESE PRESENTS:</b></p>
+
+<p>
+Applicant /
+<span class="fill long" id="vApplicant"></span>,
+in his/her behalf or represented by
+<span class="fill medium" id="vRepresentative"></span>,
+with service address at /
+<span class="fill medium" id="vAddress"></span>,
+hereby waives, relinquishes and quitclaims whatever right or objection he/she may have against the disconnection of his/her water service and the removal, after due notice by the Tiaong Water District of his/her water facilities under SIN
+<span class="fill" id="vSIN"></span>
+by reason of any of the following circumstances:
+</p>
+
+<ol>
+<li>The Lawful owner of the land/structure demands the removal of the said water service;</li>
+
+<li>The water installation is condemned by the proper authorities;</li>
+
+<li>When an illegal connections is tapped to his/her service pipeline to supply water to other customer/s without Tiaong Water District's consent;</li>
+
+<li>when the customer/authorized representative is found to be falsified by information or document presented or submitted to Tiaong Water District in connection to his/her Water Service Application.</li>
+</ol>
+
+<p>
+In affirmation thereof, herein applicant hereby signed his Waiver this /
+<span class="fill" id="vDay"></span>
+day of /
+<span class="fill" id="vMonth"></span>,
+<span id="vYear">2026</span> at Tiaong Water District.
+</p>
+
+</div>
+
+<div class="signature">
+
+<div>
+<div style="height:30px"></div>
+<div class="sign-line">
+<b id="vPrintedName"></b><br>
+Signed over Printed Name
+</div>
+</div>
+
+<div>
+<div style="height:30px"></div>
+<div class="sign-line">
+<b id="vRelationship"></b><br>
+Relationship to Applicant (If representative)
+</div>
+</div>
+
+</div>
+
+<div class="witness">
+<p><b>Signed in the presence of:</b></p>
+<div style="height:25px"></div>
+<div class="sign-line" id="vWitness"></div>
+</div>
+
+<!-- DISCONNECTION POLICY -->
+
+<div class="policy">
+
+<h3>***** DISCONNECTION POLICY *****</h3>
+
+<p>
+Please be informed about the disconnection Policy of Tiaong Water District as per Board Resolution No. 05, Series of 2019 to shorten the period of disconnection policy of concessionaires in arrears from two (2) months water billing after due to one (1) or current month water billing, after due date effective April 30, 2019.
+</p>
+
+<p>
+In view of the above, we would like to inform you the applicable reconnection fee depending on the length of disconnection period listed below:
+</p>
+
+<table>
+<tr>
+<td><b>Disconnection Period</b></td>
+<td><b>Reconnection Fee</b></td>
+<td><b>Water Rates for Residential:</b></td>
+</tr>
+
+<tr>
+<td>1 - 5 months</td>
+<td>P 300.00</td>
+<td>0 - 10 = P 200.00 (minimum)</td>
+</tr>
+
+<tr>
+<td>6 months and above</td>
+<td>P 500.00</td>
+<td>11 - 20 = P 22.50 / cubic</td>
+</tr>
+
+<tr>
+<td>* 1 year and above to be permanently Disconnected</td>
+<td></td>
+<td>21 - 30 = P 25.00 / cubic</td>
+</tr>
+
+<tr>
+<td></td>
+<td></td>
+<td>31 - 40 = P 30.00 / cubic</td>
+</tr>
+
+<tr>
+<td></td>
+<td></td>
+<td>over 40 = P 37.50 / cubic</td>
+</tr>
+</table>
+
+<p>
+Moreover, if you have arrears or remaining unsettled water bills it will be added to the reconnection fee which you need to pay for activation of your disconnected water service.
+</p>
+
+<div class="manager">
+
+<div>
+<b>IVY KRISTINE E. MANGUNDAYAO</b><br>
+Division Manager C
+</div>
+
+<div class="sign-line" style="text-align:center">
+Signature of Concessionaire
+</div>
+
+</div>
+
+</div>
+
+</div>
+</div>
+</div>
+
+<script>
+
+const fields = [
+"applicant",
+"representative",
+"address",
+"sin",
+"printedName",
+"relationship",
+"witness",
+"day",
+"month",
+"year"
+];
+
+function updatePreview() {
+
+    const mapping = {
+        applicant: "vApplicant",
+        representative: "vRepresentative",
+        address: "vAddress",
+        sin: "vSIN",
+        printedName: "vPrintedName",
+        relationship: "vRelationship",
+        witness: "vWitness",
+        day: "vDay",
+        month: "vMonth",
+        year: "vYear"
+    };
+
+    fields.forEach(id => {
+        const target = document.getElementById(mapping[id]);
+        const source = document.getElementById(id);
+
+        if (target) {
+            target.textContent = source.value;
+        }
+    });
+}
+
+fields.forEach(id => {
+    document.getElementById(id).addEventListener(
+        "input", updatePreview
+    );
+
+    document.getElementById(id).addEventListener(
+        "change", updatePreview
+    );
+});
+
+// SAVE RECORD
+
+function getData() {
+    let data = {};
+
+    fields.forEach(id => {
+        data[id] = document.getElementById(id).value;
+    });
+
+    return data;
+}
+
+function saveRecord() {
+
+    const name = document.getElementById("applicant").value.trim();
+
+    if (!name) {
+        alert("Please enter the Applicant / Concessionaire name.");
+        return;
+    }
+
+    let records = JSON.parse(
+        localStorage.getItem("twdWaivers") || "{}"
+    );
+
+    const existing = Object.keys(records).find(key =>
+        records[key].applicant === name &&
+        records[key].sin === document.getElementById("sin").value
+    );
+
+    const id = existing || Date.now().toString();
+
+    records[id] = getData();
+
+    localStorage.setItem(
+        "twdWaivers",
+        JSON.stringify(records)
+    );
+
+    refreshRecords();
+
+    document.getElementById("records").value = id;
+
+    alert("Waiver record successfully saved!");
+}
+
+// REFRESH RECORD LIST
+
+function refreshRecords() {
+
+    let records = JSON.parse(
+        localStorage.getItem("twdWaivers") || "{}"
+    );
+
+    let dropdown = document.getElementById("records");
+
+    dropdown.innerHTML =
+        '<option value="">Select saved record</option>';
+
+    Object.keys(records).forEach(id => {
+
+        let option = document.createElement("option");
+
+        option.value = id;
+
+        option.textContent =
+            records[id].applicant +
+            " - SIN: " + records[id].sin;
+
+        dropdown.appendChild(option);
+    });
+}
+
+// LOAD RECORD
+
+function loadRecord() {
+
+    let id = document.getElementById("records").value;
+
+    if (!id) {
+        alert("Please select a saved record.");
+        return;
+    }
+
+    let records = JSON.parse(
+        localStorage.getItem("twdWaivers") || "{}"
+    );
+
+    let data = records[id];
+
+    if (!data) return;
+
+    fields.forEach(field => {
+        document.getElementById(field).value =
+            data[field] || "";
+    });
+
+    updatePreview();
+
+    alert("Record loaded successfully!");
+}
+
+// DELETE RECORD
+
+function deleteRecord() {
+
+    let id = document.getElementById("records").value;
+
+    if (!id) {
+        alert("Please select a record to delete.");
+        return;
+    }
+
+    if (!confirm("Are you sure you want to delete this record?")) {
+        return;
+    }
+
+    let records = JSON.parse(
+        localStorage.getItem("twdWaivers") || "{}"
+    );
+
+    delete records[id];
+
+    localStorage.setItem(
+        "twdWaivers",
+        JSON.stringify(records)
+    );
+
+    refreshRecords();
+
+    alert("Record deleted.");
+}
+
+// CLEAR FORM
+
+function clearForm() {
+
+    if (!confirm("Clear all input fields?")) return;
+
+    fields.forEach(id => {
+        document.getElementById(id).value = "";
+    });
+
+    document.getElementById("year").value = "2026";
+
+    document.getElementById("records").value = "";
+
+    updatePreview();
+}
+
+// INITIALIZE
+
+refreshRecords();
+updatePreview();
+
+</script>
+
+</body>
+</html>
